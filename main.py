@@ -1,4 +1,5 @@
 import sys
+import os
 from PyQt5 import QtWidgets, QtGui
 from ui_main import Ui_MainWindow
 from controller import SimulationController
@@ -28,3 +29,13 @@ def main():
 
 if __name__ == "__main__":
     main()
+#Para cargar las imagenes en el ejecutable 
+def resource_path(relative_path):
+    """ Obtiene la ruta absoluta de los recursos, compatible con PyInstaller """
+    try:
+        # PyInstaller crea una carpeta temporal y guarda la ruta en _MEIPASS
+        base_path = sys._MEIPASS
+    except Exception:
+        base_path = os.path.abspath(".")
+
+    return os.path.join(base_path, relative_path)

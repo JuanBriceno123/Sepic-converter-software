@@ -3,7 +3,7 @@
 # ==========================
 import math
 import numpy as np
-from component_values import ajustar_a_comercial # Asume que esta función existe en tu directorio
+from component_values import ajustar_lista_componentes # Asume que esta función existe en tu directorio
 
 class SepicModel:
     def __init__(self, vin, vout, pout, delta_i, delta_v, frecuencia):
@@ -15,7 +15,6 @@ class SepicModel:
         self.frecuencia = frecuencia  # Hz
 
         # Variables para amortiguamiento (Resistencia DC (DCR) de los inductores)
-        # Nota: valores no tan altos para 2kw --> 0.3 ohms
         self.RL1_par = 0.05
         self.RL2_par = 0.05
         
@@ -57,61 +56,40 @@ class SepicModel:
         delta_v_out = self.vout * self.delta_v 
         C2 = (self.iout * self.duty_cycle) / (self.frecuencia * delta_v_out* 0.5)
         return C2
-
-    # === Cálculo completo de componentes ===
+    
     def calcular_componentes(self):
-        L1_nom = self.calc_inductor()
-        C1_nom = self.calc_c1()
-        C2_nom = self.calc_c2()
+        # 1. Agrupar cálculos nominales
+        nominales = {
+            "L1": self.calc_inductor(),
+            "C1": self.calc_c1(),
+            "C2": self.calc_c2()
+        }
+        nominales["L2"] = nominales["L1"] # Mantener lógica L2 = L1
 
-    #AJUSTAR A COMERCIAL
-    def ajustar_a_comercial (valor):
-        if valor <= 0: return 0
-    # Serie E12 (valores estándar: 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82)
-        serie_e12 = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2, 10.0]
-    
-    # Obtener el exponente (la escala: uF, mH, etc.)
-        exponente = math.floor(math.log10(valor))
-        mantisa = valor / (10**exponente)
-    
-    # Buscar el valor más cercano en la serie
-        valor_comercial_mantisa = min(serie_e12, key=lambda x: abs(x - mantisa))
-    
-        return valor_comercial_mantisa * (10**exponente)
-
-        # Ajustes comerciales
-        L1_com = ajustar_a_comercial(L1_nom)
-        C1_com = ajustar_a_comercial(C1_nom)
-        C2_com = ajustar_a_comercial(C2_nom)
+        # 2. Ajustar todos a comercial en un solo paso
+        comerciales = ajustar_lista_componentes(nominales)
         
-    def calcular_componentes(self):
-        L1_nom = self.calc_inductor()
-        C1_nom = self.calc_c1()
-        C2_nom = self.calc_c2()
-
-    # Aplicar el ajuste comercial real
-        L1_com = ajustar_a_comercial(L1_nom)
-        C1_com = ajustar_a_comercial(C1_nom)
-        C2_com = ajustar_a_comercial(C2_nom)
+        # 3. Retorno unificado
         return {
             "D": self.duty_cycle,
             "RL": self.rl,
-            "L1_nom": L1_nom,
-            "L2_nom": L1_nom,
-            "C1_nom": C1_nom,
-            "C2_nom": C2_nom,
-            "L1": L1_nom,     # Cambia a L1_com si quieres simular con valores comerciales
-            "L2": L1_nom,     # Cambia a L1_com si quieres simular con valores comerciales
-            "C1": C1_nom,     # Cambia a C1_com si quieres simular con valores comerciales
-            "C2": C2_nom,     # Cambia a C2_com si quieres simular con valores comerciales
+            # Sufijos _nom para las etiquetas de la interfaz
+            "L1_nom": nominales["L1"],
+            "L2_nom": nominales["L2"],
+            "C1_nom": nominales["C1"],
+            "C2_nom": nominales["C2"],
+            # Claves originales para que la simulación use comerciales cuando se le pida
+            "L1": comerciales["L1"], 
+            "L2": comerciales["L2"], 
+            "C1": comerciales["C1"], 
+            "C2": comerciales["C2"], 
             "RL1_par": self.RL1_par, 
             "RL2_par": self.RL2_par, 
         }
-
     # ==========================
     # Simulación temporal (RK4)
     # ==========================
-    def simular_respuesta(self, tiempo_total_s, progress_callback=None, cancel_flag=None, pasos_por_periodo=150):
+    def simular_respuesta(self, tiempo_total_s, usar_comerciales=False, progress_callback=None, cancel_flag=None, pasos_por_periodo=150):
         
         periodo = 1 / self.frecuencia
         dt = periodo / pasos_por_periodo
@@ -119,10 +97,18 @@ class SepicModel:
 
         # Obtener parámetros
         valores = self.calcular_componentes()
-        L1 = valores["L1"]
-        L2 = valores["L2"]
-        C1 = valores["C1"]
-        C2 = valores["C2"]
+        #Si usa comerciales.
+        if usar_comerciales:
+            L1 = valores["L1"]
+            L2 = valores["L2"]
+            C1 = valores["C1"]
+            C2 = valores["C2"]
+        else: #nominales
+            L1 = valores["L1_nom"]
+            L2 = valores["L2_nom"]
+            C1 = valores["C1_nom"]
+            C2 = valores["C2_nom"]
+        #Los demas valores no cambian.    
         D = valores["D"]
         RL = valores["RL"]
         RL1_par = valores["RL1_par"]

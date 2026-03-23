@@ -16,9 +16,9 @@ import numpy as np
 
 
 class SimulacionGrafica(QtWidgets.QDialog):
-    def __init__(self, datos, parent=None, title="Simulación temporal — Convertidor SEPIC"):
+    def __init__(self, datos, parent=None, titulo="Simulación"):
         super().__init__(parent)
-        self.setWindowTitle(title)
+        self.setWindowTitle(titulo)
         self.resize(1000, 900)
         self.datos = datos
         self._normalize_data()   # crea self.t, self.iL1, self.iL2, self.vC1, self.vC2
@@ -101,7 +101,7 @@ class SimulacionGrafica(QtWidgets.QDialog):
             ax.set_facecolor("#1e1e1e")
             ax.tick_params(colors="#d4d4d4")
             for spine in ax.spines.values():
-                spine.set_color("#f8f8f8")
+                spine.set_color("#353535")
             ax.xaxis.label.set_color("#d4d4d4")
             ax.yaxis.label.set_color("#d4d4d4")
             ax.title.set_color("#e7e7e7")
@@ -132,30 +132,30 @@ class SimulacionGrafica(QtWidgets.QDialog):
         # iL1
         self.ax1.clear()
         self.ax1.plot(t, self.iL1, linewidth=1.0)
-        self.ax1.set_ylabel("iL1 (A)")
-        self.ax1.set_title("Corriente iL1")
+        self.ax1.set_ylabel("iL1 (A)", color="#CEEBFF")
+        self.ax1.set_title("Corriente iL1", color="#CEEBFF", fontsize=14, fontweight='bold')
         self.ax1.grid(True)
 
         # iL2
         self.ax2.clear()
         self.ax2.plot(t, self.iL2, linewidth=1.0)
-        self.ax2.set_ylabel("iL2 (A)")
-        self.ax2.set_title("Corriente iL2")
+        self.ax2.set_ylabel("iL2 (A)", color="#CEEBFF" )
+        self.ax2.set_title("Corriente iL2", color="#CEEBFF", fontsize=14, fontweight='bold')
         self.ax2.grid(True)
 
         # vC1
         self.ax3.clear()
         self.ax3.plot(t, self.vC1, linewidth=1.0)
-        self.ax3.set_ylabel("vC1 (V)")
-        self.ax3.set_title("Voltaje vC1")
+        self.ax3.set_ylabel("vC1 (V)", color="#CEEBFF")
+        self.ax3.set_title("Voltaje vC1", color="#CEEBFF", fontsize=14, fontweight='bold')
         self.ax3.grid(True)
 
         # vC2 (Vout)
         self.ax4.clear()
         self.ax4.plot(t, self.vC2, linewidth=1.0)
-        self.ax4.set_ylabel("vC2 (V)")
-        self.ax4.set_xlabel("Tiempo (s)")
-        self.ax4.set_title("Voltaje de salida vC2 (Vout)")
+        self.ax4.set_ylabel("vC2 (V)", color="#CEEBFF")
+        self.ax4.set_xlabel("Tiempo (s)", color="#CEEBFF", fontsize=14,)
+        self.ax4.set_title("Voltaje de salida vC2 (Vout)", color="#CEEBFF", fontsize=14, fontweight='bold')
         self.ax4.grid(True)
 
         # ajustar límites X con un pequeño margen
