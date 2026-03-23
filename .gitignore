@@ -1,0 +1,20 @@
+# Carpetas de PyInstaller (¡Muy importante!)
+build/
+dist/
+*.spec
+
+# Archivos de Python y caché
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Archivos de configuración de editores
+.vscode/
+.idea/
+
+# Archivos temporales de Windows
+Thumbs.db
+desktop.ini
