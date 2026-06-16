@@ -5,8 +5,8 @@ from PyQt5 import QtWidgets, QtCore, QtGui
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         MainWindow.setWindowTitle("Simulador SEPIC — Diseño y Simulación")
-        MainWindow.resize(850, 600)
-        MainWindow.setMinimumSize(820, 580)
+        MainWindow.resize(800, 660)
+        MainWindow.setMinimumSize(800, 660)
 
         # ========= CONTENEDOR PRINCIPAL =========
 
@@ -25,7 +25,7 @@ class Ui_MainWindow(object):
         icon.setStyleSheet("font-size:18px;")
 
 # Texto
-        title = QtWidgets.QLabel("SEPIC CONVERTER")
+        title = QtWidgets.QLabel("SEPIC-sim Engine")
         title.setStyleSheet("font-size: 18px; font-weight: bold; color: #9cdcfe;")
 
 # Logo al lado del engranaje
@@ -56,9 +56,6 @@ class Ui_MainWindow(object):
         top_bar.addWidget(logo_der)
         top_bar.addSpacing(10)
         
-
-        
-
 # Botón de ayuda ❓ (ayuda general)
 
         self.help_button = QtWidgets.QPushButton("❓")
@@ -172,7 +169,7 @@ class Ui_MainWindow(object):
         # ---------- SLIDER DE TIEMPO ----------
 
         lbl_tiempo = QtWidgets.QLabel("Tiempo de simulación:")
-        lbl_tiempo.setStyleSheet("color: #d4d4d4; font-weight: bold; margin-top: 10px;")
+        #lbl_tiempo.setStyleSheet("color: #d4d4d4; font-weight: bold; margin-top: 10px;")
         layout_diseno.addWidget(lbl_tiempo)
 
         # Slider: rango de 10µs (1) a 3s (3000000µs) sería incómodo en QSlider (enteros),
@@ -190,7 +187,7 @@ class Ui_MainWindow(object):
 
         self.label_tiempo_valor = QtWidgets.QLabel(self._format_tsim_label(self.slider_tiempo.value()))
         self.label_tiempo_valor.setAlignment(QtCore.Qt.AlignCenter)
-        self.label_tiempo_valor.setStyleSheet("color: #9cdcfe; font-weight: bold;")
+        #self.label_tiempo_valor.setStyleSheet("color: #9cdcfe; font-weight: bold;")
         layout_diseno.addWidget(self.label_tiempo_valor)
 
         # Actualizar valor al mover el slider
@@ -200,7 +197,6 @@ class Ui_MainWindow(object):
                 # ---------- SECCIÓN FRECUENCIA DE CONMUTACIÓN ----------
 
         lbl_freq = QtWidgets.QLabel("Frecuencia de conmutación:")
-        lbl_freq.setStyleSheet("color: #d4d4d4; font-weight: bold; margin-top: 10px;")
         layout_diseno.addWidget(lbl_freq)
 
         freq_layout = QtWidgets.QHBoxLayout()
@@ -217,11 +213,7 @@ class Ui_MainWindow(object):
             "• Alta: Más compactos, menos eficientes (≈200 kHz)"
         )
 
-        self.freq_selector.setStyleSheet("""
-            QComboBox { background-color: #2b2b2b; color: #e0e0e0; border: 1px solid #3c3c3c; border-radius: 6px; padding: 4px; }
-            QComboBox:hover { border: 1px solid #007acc; }
-        """)
-
+        
         freq_layout.addWidget(self.freq_selector)
 
         # Campo manual (opcional)
@@ -370,39 +362,75 @@ class Ui_MainWindow(object):
         self.theme_button.setText("🌙")
         self.current_theme = "dark"
 
-        # Aplica color si las etiquetas ya existen
+        # Sobreescritura manual para etiquetas con estilo fijo
+        if hasattr(self, 'lbl_tiempo'): self.lbl_tiempo.setStyleSheet("color: #d4d4d4; font-weight: bold; margin-top: 10px;")
+        if hasattr(self, 'lbl_freq'): self.lbl_freq.setStyleSheet("color: #d4d4d4; font-weight: bold; margin-top: 10px;")
 
         self.set_sim_labels_color("#9cdcfe")
 
     def apply_light_theme(self):
         self.centralwidget.setStyleSheet("""
-            QWidget { background-color: #f3f3f3; color: #202020; font-family: 'Cascadia Code'; }
+            QWidget { 
+                background-color: #f3f3f3; 
+                color: #202020; 
+                font-family: 'Cascadia Code'; 
+            }
+        
+        /* Pestañas */
             QTabWidget::pane { border: 1px solid #cccccc; background-color: #ffffff; border-radius: 8px; }
-            QTabBar::tab { background: #e6e6e6; color: #333; padding: 10px 18px; border-radius: 6px; }
+            QTabBar::tab { background: #e6e6e6; color: #333; padding: 10px 18px; border-radius: 6px; margin-right: 2px; }
             QTabBar::tab:selected { background: #007acc; color: white; }
-            QLabel { color: #202020; }
-            QLineEdit { background-color: #ffffff; color: #202020; border: 1px solid #bfbfbf; border-radius: 6px; padding: 4px; font-size: 14px; }
-            QComboBox, QSpinBox, QDoubleSpinBox {
-                background-color: #ffffff; color: #202020;
-                border: 1px solid #bfbfbf; border-radius: 6px; padding: 4px;
+
+        /* Forzar color negro en etiquetas de títulos y variables */
+            QLabel { color: #202020; background: transparent; }
+        
+        /* Entradas de texto */
+            QLineEdit { 
+                background-color: #ffffff; 
+                color: #202020; 
+                border: 1px solid #bfbfbf; 
+                border-radius: 6px; 
+                padding: 4px; 
+                font-size: 14px;
             }
 
-            QSlider::groove:horizontal { height: 6px; background: #cccccc; border-radius: 3px; }
-            QSlider::handle:horizontal { background: #007acc; width: 14px; border-radius: 7px; margin: -4px 0; }
-            QPushButton { background-color: #007acc; color: white; border-radius: 6px; padding: 8px; font-weight: bold; }
+        /* Botones de información (los de la "i") */
+            QPushButton { 
+                background-color: #007acc; 
+                color: white; 
+                border-radius: 6px; 
+                font-weight: bold; 
+            }
             QPushButton:hover { background-color: #1e90ff; }
 
+        /* Estilo del ComboBox */
+            QComboBox {
+                background-color: #ffffff;
+                color: #202020;
+                border: 1px solid #bfbfbf;
+                border-radius: 6px;
+            }
+            QComboBox QAbstractItemView {
+                background-color: #ffffff;
+                color: #202020;
+                selection-background-color: #007acc;
+            }
         """)
 
+    # --- CORRECCIÓN DE COLORES ESPECÍFICOS ---
+    # Título principal (SEPIC-sim Engine) - El actual es azul muy claro 
+    # Busca la variable 'title' en tu setupUi y asegúrate de que sea accesible o cámbiale el color aquí
+    
+    # Cambiamos el color de los valores de simulación a un azul oscuro legible
+        self.set_sim_labels_color("#0056b3") 
+    
+    # Cambiamos el color del valor del slider
+        self.label_tiempo_valor.setStyleSheet("color: #0056b3; font-weight: bold;")
+    
         self.theme_button.setText("☀️")
         self.current_theme = "light"
 
-        # Aplica color si las etiquetas ya existen
-
-        self.set_sim_labels_color("#000000")
-
     def toggle_theme(self):
-
         if self.current_theme == "dark":
             self.apply_light_theme()
         else:
@@ -433,7 +461,7 @@ class Ui_MainWindow(object):
             "<li><b>Pout (W):</b> Potencia de salida esperada (vatios).</li>"
             "<li><b>ΔI (A):</b> Rizado de corriente en inductores (amperios).</li>"
             "<li><b>ΔV (V):</b> Rizado de voltaje en condensadores (voltios).</li>"
-            "<li><b>Tiempo de simulación:</b> Ajusta el tiempo con el control deslizante (1 ms ... 3000 ms = 3 s).</li>"
+            "<li><b>Tiempo de simulación:</b> Ajusta el tiempo con el control deslizante (1 ms ... 1000 ms = 1 s).</li>"
             "</ul>"
             "<br>"
             "<b>SIMULACIÓN</b><br>"
@@ -442,7 +470,7 @@ class Ui_MainWindow(object):
             "<li><b>Ciclo útil (D):</b> Duty cycle calculado.</li>"
             "<li><b>L1/L2/C1/C2:</b> Espacios reservados para futuros cálculos.</li>"
             "</ul>"
-            "<b>AUTOR: Juan Briceño</b><br>"
+            "<b>AUTORES: Juan Pablo Briceño - Luis David Patarroyo - Oscar Mauricio Hernandez </b><br>"
 
         )
 
